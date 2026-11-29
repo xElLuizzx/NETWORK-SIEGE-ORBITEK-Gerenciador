@@ -44,4 +44,5 @@ jobs:
           name: ORBITEK-APK
           path: app-source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
+name: Configurar Android SDK
+        
