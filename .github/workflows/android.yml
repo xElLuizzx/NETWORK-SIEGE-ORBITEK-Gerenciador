@@ -1,44 +1,47 @@
+
 name: Build ORBITEK Android APK
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: read
-  actions: read
+  push:
+    branches: [main]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    runs-on: ubuntu-24.04
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
 
-      - name: Extract Android project
-        run: unzip -q project.zip -d .
+      - name: Extrair projeto
+        run: |
+          unzip -o project.zip -d app-source
+          find app-source -maxdepth 3 -type f | head -100
 
-      - name: Build debug APK
-        working-directory: OrbitekNetworkManager
-        run: gradle assembleDebug
+      - name: Compilar APK
+        working-directory: app-source
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ORBITEK-NetworkManager-APK
-          path: OrbitekNetworkManager/app/build/outputs/apk/debug/app-debug.apk
+          name: ORBITEK-APK
+          path: app-source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
